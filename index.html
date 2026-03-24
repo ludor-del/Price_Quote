@@ -3,85 +3,104 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Odoo Subscription Calculator</title>
+    <title>Odoo Precision Quote Builder</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-900 font-sans">
+<body class="bg-slate-50 p-4 md:p-10 font-sans text-slate-800">
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-8 border-b pb-6 border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-slate-900">Odoo Precision Quote Tool</h1>
+                <p class="text-slate-500 text-lg">Success Pack Update: 15% Implementation Discount Active</p>
+            </div>
 
-    <div class="max-w-2xl mx-auto py-12 px-6">
-        <header class="text-center mb-10">
-            <h1 class="text-4xl font-bold text-indigo-700">Odoo Pricing Calculator</h1>
-            <p class="text-gray-600 mt-2">Estimate your monthly or annual costs</p>
+            <div class="flex items-center gap-3 bg-white p-3 rounded-2xl shadow-sm border border-slate-200 no-print">
+                <span class="text-xs font-bold text-slate-400">USD</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="currency_toggle" class="sr-only peer" onchange="calculate()">
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                </label>
+                <span class="text-xs font-bold text-slate-900">CAD</span>
+            </div>
         </header>
 
-        <div class="bg-white rounded-xl shadow-lg p-8">
-            <div class="mb-6">
-                <label class="block text-sm font-semibold mb-2">Number of Users</label>
-                <input type="number" id="userCount" value="1" min="1" 
-                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-            </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+                <section class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                    <h2 class="text-xl font-bold mb-4 text-purple-700">1. Software & Contract</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Plan</label>
+                            <select id="plan" class="w-full border p-3 rounded-xl bg-slate-50 font-semibold" onchange="calculate()">
+                                <option value="standard">Standard Plan</option>
+                                <option value="custom" selected>Custom Plan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Users</label>
+                            <input type="number" id="users" value="1" min="1" class="w-full border p-3 rounded-xl font-semibold outline-none focus:ring-2 focus:ring-purple-500" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Duration</label>
+                            <select id="term" class="w-full border p-3 rounded-xl bg-slate-50 font-semibold" onchange="calculate()">
+                                <option value="0">Monthly (12-Mo Promo)</option>
+                                <option value="1">1 Year Contract</option>
+                                <option value="2">2 Year Contract</option>
+                                <option value="3" selected>3 Year Contract</option>
+                                <option value="4">4 Year Contract</option>
+                                <option value="5">5 Year Contract</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
 
-            <div class="grid grid-cols-2 gap-4 mb-8">
-                <button onclick="setPlan('standard')" id="btn-standard" 
-                    class="plan-btn border-2 border-indigo-600 bg-indigo-50 p-4 rounded-lg text-center">
-                    <span class="block font-bold">Standard</span>
-                    <span class="text-xs text-gray-500">All apps, Cloud hosted</span>
-                </button>
-                <button onclick="setPlan('custom')" id="btn-custom" 
-                    class="plan-btn border-2 border-gray-200 p-4 rounded-lg text-center">
-                    <span class="block font-bold">Custom</span>
-                    <span class="text-xs text-gray-500">Multi-company, Studio, On-premise</span>
-                </button>
-            </div>
+                <section id="comparison_section" class="hidden bg-indigo-900 p-6 rounded-2xl shadow-xl text-white">
+                    <h2 class="text-lg font-bold mb-4 border-b border-indigo-700 pb-2 text-indigo-100">Annual Value Comparison</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-indigo-800/50 p-4 rounded-xl border border-indigo-600">
+                            <p class="text-[10px] uppercase font-black text-indigo-300 tracking-widest mb-1">Staying Monthly</p>
+                            <p class="text-xl font-bold" id="monthly_comp_cost"></p>
+                        </div>
+                        <div class="bg-emerald-600 p-4 rounded-xl border border-emerald-500 shadow-lg">
+                            <p class="text-[10px] uppercase font-black text-emerald-100 tracking-widest mb-1">Annual Commitment</p>
+                            <p class="text-xl font-bold" id="annual_comp_cost"></p>
+                            <p class="text-xs text-emerald-50 mt-1 font-bold" id="annual_comp_savings"></p>
+                        </div>
+                    </div>
+                </section>
 
-            <hr class="my-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <section class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-bold text-blue-700">2. Odoo.SH Hosting</h2>
+                            <input type="checkbox" id="sh_toggle" class="w-6 h-6 accent-blue-600 cursor-pointer" onchange="calculate()" checked>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-500 uppercase">
+                                <span>Workers (<span class="unit-price" data-usd="16.00">16.00</span>/mo)</span>
+                                <input type="number" id="workers" value="1" min="1" class="w-16 border p-1 rounded text-center" oninput="calculate()">
+                            </div>
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-500 uppercase">
+                                <span>Storage (<span class="unit-price" data-usd="0.20">0.20</span>/GB)</span>
+                                <input type="number" id="storage" value="5" min="1" class="w-16 border p-1 rounded text-center" oninput="calculate()">
+                            </div>
+                            <div class="flex justify-between items-center text-xs font-bold text-slate-500 uppercase">
+                                <span>Staging (<span class="unit-price" data-usd="14.40">14.40</span>/mo)</span>
+                                <input type="number" id="staging" value="1" min="0" class="w-16 border p-1 rounded text-center" oninput="calculate()">
+                            </div>
+                        </div>
+                    </section>
 
-            <div class="space-y-4">
-                <div class="flex justify-between items-center">
-                    <span class="text-gray-600">Price per user</span>
-                    <span id="unitPrice" class="font-mono font-bold">$19.90</span>
-                </div>
-                <div class="flex justify-between items-center text-2xl border-t pt-4">
-                    <span class="font-bold">Total Monthly</span>
-                    <span id="totalPrice" class="text-indigo-700 font-black">$19.90</span>
-                </div>
-                <p class="text-xs text-gray-400 mt-4 italic">*Pricing based on standard 2024/2025 Odoo rates. Discounts may apply for annual billing.</p>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Current Odoo Pricing (Standard New Customer rates)
-        const rates = {
-            standard: 19.90,
-            custom: 29.90
-        };
-
-        let currentPlan = 'standard';
-
-        function setPlan(plan) {
-            currentPlan = plan;
-            
-            // Toggle visual styles
-            document.querySelectorAll('.plan-btn').forEach(btn => {
-                btn.classList.remove('border-indigo-600', 'bg-indigo-50');
-                btn.classList.add('border-gray-200');
-            });
-            document.getElementById(`btn-${plan}`).classList.add('border-indigo-600', 'bg-indigo-50');
-            
-            calculate();
-        }
-
-        function calculate() {
-            const users = document.getElementById('userCount').value;
-            const pricePerUser = rates[currentPlan];
-            const total = users * pricePerUser;
-
-            document.getElementById('unitPrice').innerText = `$${pricePerUser.toFixed(2)}`;
-            document.getElementById('totalPrice').innerText = `$${total.toLocaleString(undefined, {minimumFractionDigits: 2})}`;
-        }
-
-        document.getElementById('userCount').addEventListener('input', calculate);
-    </script>
-</body>
-</html>
+                    <section class="bg-white p-6 rounded-2xl shadow-md border border-slate-200 text-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-bold text-emerald-700">3. Success Pack</h2>
+                            <input type="checkbox" id="imp_toggle" class="w-6 h-6 accent-emerald-600 cursor-pointer" onchange="calculate()" checked>
+                        </div>
+                        <select id="pack" class="w-full border p-3 rounded-xl bg-slate-50 font-semibold cursor-pointer" onchange="calculate()">
+                            <option value="580">4 Hours ($580.00)</option>
+                            <option value="3600">25 Hours ($3,60
